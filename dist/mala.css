@@ -180,3 +180,5 @@
 #mastery{display:block;margin-top:4px}
 @media (orientation:landscape){#playfield #shakti{bottom:12px}#arrival{top:24%}}
 @media (max-height:480px){#character-screen .character-caption{padding:4px}#mastery{margin:1px}#character-screen #character-name{font-size:16px}}
+#playfield #shakti:not([hidden])~#toast{bottom:max(9px,env(safe-area-inset-bottom));font-size:clamp(11px,1.7cqh,15px);line-height:1.2;max-width:min(94%,520px);pointer-events:none}
+@media (orientation:landscape){#playfield #shakti:not([hidden])~#toast{max-width:46%}}
