@@ -4,7 +4,7 @@ const props=[[20,4,390,392],[421,10,411,367],[881,35,327,330],[59,402,306,330],[
 const outfits=['festival','peacock','cowherd','radha','royal'];
 export async function loadArt(){
  const loader=new T.TextureLoader();
- await Promise.all(['Vistas','Paths','Props','Decor','Cast','Moves','Icons'].map(async key=>{
+ await Promise.all(['Vistas','Paths','Props','Decor'].map(async key=>{
   const t=await loader.loadAsync(new URL('./assets/'+key+'.webp',import.meta.url).href);
   t.colorSpace=T.SRGBColorSpace;art[key]=t;
  }));
@@ -28,30 +28,6 @@ function tile(source,box){
 export function prop(i,w,h,ground=false){
  const s=new T.Sprite(tile('Props',props[i]));
  s.scale.set(w,h,1);if(ground)s.center.y=0;return s;
-}
-export function cast(name){
- const index=outfits.indexOf(name);
- if(index<0||!art.Cast)return null;
- const x=[216,497,763,1029,1311][index];
- const frames=[[1,349],[352,321],[678,345]].map(([y,h])=>tile('Cast',[x-121,y,242,h]));
- const center=[202,559,897,1230,1586][index];
- frames.push(tile('Moves',[center-167,8,334,448]),tile('Moves',[center-167,482,334,393]));
- const hero=new T.Group(),head=new T.Group(),body=new T.Group();
- hero.add(body);body.add(head);head.position.y=2.34;
- const sprite=new T.Sprite(frames[0]);body.add(sprite);sprite.center.y=0;
- let phase=0;
- hero.userData={head,body,spriteHero:true,animate(t,{running,dt,speed,jump,slide,glideHeight}){
-  if(running)phase=(phase+dt*(2+speed*.022))%1;
-  const face=Math.cos(hero.rotation.y)<0;
-  const frame=face?0:slide?4:jump||glideHeight?3:1+Math.floor(phase*4)%2;
-  sprite.material=frames[frame];
-  sprite.scale.set(frame>=3?1.92:1.94,frame===4?1.82:frame===3?2.22:2.77,1);
-  sprite.material.rotation=hero.rotation.z*.65;
-  if(frame<3){sprite.material.map.repeat.x=Math.abs(sprite.material.map.repeat.x)*(frame&&phase>.5?-1:1);
-  sprite.material.map.offset.x=(x+(frame&&phase>.5?121:-121))/1536;}
-  body.position.y=jump+glideHeight+(face||slide?0:.06*(1+Math.cos(phase*4*Math.PI)));
- }};
- return hero;
 }
 export function scenery(world){
  const {scene}=world;
@@ -93,8 +69,8 @@ export function scenery(world){
     const n=(k+(s===1?3:0))%5;
     const waterside=s>0&&stage===1;
     if(!waterside){
-     if(stage!==2)add(g,[0,1,0,2,0][n],s*8.45,-3,8,n===1?12:7.7);
-     add(g,3+n%3,s*(stage===2?6.8:7.3),4,stage===2?8:6.4,stage===2?9:6.8);
+     if(stage!==2)add(g,[0,1,0,2,0][n],s*11,-3,8,n===1?12:7.7);
+     add(g,3+n%3,s*(stage===2?7.8:10.3),4,stage===2?8:6.4,stage===2?9:6.8);
      if(stage===2)add(g,3+(n+1)%3,s*8.3,-4,10,10);
     }else if(k%3===1)add(g,2,7,-3,5,5.6);
     for(let j=0;j<3;j++){
@@ -118,22 +94,4 @@ export function scenery(world){
   bg.repeat.set(w,1.58);bg.offset.set(.5-w/2+world.hero.position.x*.004*(1-w),-.61);
   for(const c of world.chunks)c.visible=c.position.z>-95&&c.position.z<20;
  };
-}
-export function gearSprites(head,body){
- const item=(index,parent,x,y,w)=>{
-  const s=new T.Sprite(tile('Icons',[418*(index%3)+6,842,406,406]));
-  s.position.set(x,y,0);s.scale.set(w,w,1);s.renderOrder=2;parent.add(s);return s;
- };
- return {plume:item(8,head,.16,.22,.46),bansuri:item(6,body,.13,1.12,.84),patka:item(7,body,.27,1,.71)};
-}
-export function obstacle(id){
- const o=new T.Group(),gate=id==='arch';
- const face=gate?prop(1,2.56,3.45,true):prop(0,2.15,2.09,true);
- face.position.y=-.058;
- o.add(face);
- const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,
-  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'varying vec2 v;void main(){gl_FragColor=vec4(.08,.03,.02,.58*(1.-smoothstep(.1,.5,length(v-.5))));}'});
- const shadow=new T.Mesh(new T.PlaneGeometry(3.5,gate?1.55:2.7),mat);
- shadow.rotation.x=-Math.PI/2;shadow.position.y=-.013;o.add(shadow);return o;
 }
