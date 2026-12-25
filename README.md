@@ -1,6 +1,6 @@
 # Vrindavan Dash
 
-A portrait and landscape 3D endless runner built with local Three.js modules and browser JavaScript. No build step, API keys, external fonts or runtime CDNs are required.
+A portrait and landscape 2.5D endless runner built with local Three.js modules and browser JavaScript. No build step, API keys, external fonts or runtime CDNs are required.
 
 ## Play locally
 
@@ -49,8 +49,14 @@ Wallet, character ownership, achievements and settings are stored on this browse
 
 ## Assets
 
-Character/environment geometry and UI are original procedural implementations. The generated material atlas is a visual texture resource. Third-party Little Krishna/Temple Run/Subway Surfers artwork is not bundled. This implementation is not a pixel-identical reproduction of the reference artwork. Three.js and BufferGeometryUtils retain the upstream license under `dist/vendor/`.
+The renderer combines a 3D track and perspective camera with 2D character poses, illustrated scenery, obstacles, pickups and interface sprites. The WebP atlases in `dist/assets` contain generated artwork. Classic Krishna also has a GLB fallback. Three.js and its loaders retain their upstream license under `dist/vendor/`.
 
 ## Responsive display update
 
 Fullscreen is in **Settings → Screen fit** (or F on a keyboard), with capability detection and an honest fallback when the browser/WebView controls fullscreen. There is no floating bottom fullscreen button. The playfield follows viewport resize, orientation, safe areas and browser-bar changes. UI scales up on large screens; highly unusual aspect ratios use a centered, undistorted playfield with themed margins. GPU rendering has a pixel/dimension budget independent of CSS screen size, including 4K/8K displays. Automated viewport tests cover 280px phones, tablets, desktop, ultrawide and extreme ratios; they do not replace real hardware testing.
+
+## Browser captures
+
+[Menu](docs/Art-Menu.png) · [Vrindavan Gali](docs/Art-Game.png) · [Yamuna Ghat](docs/Art-festival.png) · [Kadamba Forest](docs/Art-radha.png)
+
+Captured from the WebGL game in Chromium at 390 × 844 with a controlled frame clock. The last two screenshots use forced stage distances, outfits and object placement to inspect the artwork. They do not demonstrate gameplay progression or device performance.

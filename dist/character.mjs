@@ -56,6 +56,7 @@ export function makeHero(outfit='krishna'){
  g.userData={body,head,limbs,tails,wing,phase:0,slideBlend:0};return g;
 }
 export function animateHero(g,t,{jump=0,slide=0,glide=0,glideHeight=glide?1.2:0,running=true,dt=0,speed=12}={}){
+ if(g.userData.spriteHero||g.userData.rigged)return g.userData.animate(t,{jump,slide,glide,glideHeight,running,dt,speed});
  const {body,head,limbs,tails,wing}=g.userData;
  if(running)g.userData.phase+=dt*(16+Math.min(8,(speed-12)*.6));
  const phase=g.userData.phase,air=jump>.03;const targetSlide=slide>0?1:0;g.userData.slideBlend=T.MathUtils.damp(g.userData.slideBlend??0,targetSlide,24,dt);const crouch=g.userData.slideBlend;const blend=(normal,sliding)=>T.MathUtils.lerp(normal,sliding,crouch);

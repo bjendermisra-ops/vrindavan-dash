@@ -81,3 +81,35 @@ html,body{width:100%;height:100%;background:#102e2b}
 @media(max-width:359px){.menu-actions{right:4%;width:43%;gap:8px}.menu-actions button{font-size:12px;padding:6px}.menu-actions button span{width:16px;font-size:18px}.hud-right #hearts{font-size:21px}#chase{max-width:100px}.character-caption h3{font-size:19px}}
 @media(min-width:1600px) and (min-height:800px){.best-line,.tagline,.menu-footer .text-button{font-size:calc(12px * var(--ui))}.menu-footer .text-button{min-height:44px}.character-bottom{gap:calc(14px * var(--ui))}}
 .gear-picker,.daily-row,.gear-preview{display:flex;gap:.6rem;align-items:center;margin:.65rem 0}.gear-picker{flex-wrap:wrap}.gear-picker button{padding:.45rem .65rem;border-radius:.6rem;background:#143c51;color:white;border:1px solid #6494a3}.gear-picker [aria-pressed=true]{border-color:#ffcc62;color:#ffe19a}.gear-preview img{width:min(36%,148px);aspect-ratio:1;border-radius:.8rem;background:#183e68}.gear-preview>div{flex:1}.daily-row{justify-content:space-between}.daily-row button{width:auto}.share-run{display:block;text-align:center;text-decoration:none}.gear-preview button,.daily-row button{min-height:42px}
+
+/* Illustrated controls */
+#menu .title h1{color:#fff0b2;font-family:Georgia,serif;font-weight:900;letter-spacing:.015em;text-shadow:0 2px #a43b14,0 4px #601c11,0 6px 9px #250913b0;-webkit-text-stroke:1px #823214}
+#menu .title h1 span{color:#ffd469;letter-spacing:.022em}
+#menu .logo-feather,#menu-actions span,#menu nav button:where(:not(#start)) span,#hearts i,.loading-feather{
+ background:url("assets/Icons.webp") no-repeat;background-size:300% 300%;font-size:0!important;color:transparent;text-shadow:none;display:inline-block;width:30px;height:30px;vertical-align:middle;flex-shrink:0}
+#menu .logo-feather,.loading-feather{background-position:100% 100%;width:39px;height:39px}
+#menu nav button{border:1.5px solid #ffda82;background:linear-gradient(180deg,#224988,#101b45);box-shadow:inset 0 0 0 2px #ffffff1a,0 3px #652708,0 6px 12px #1b07184f;border-radius:16px}
+#menu nav #start{background:linear-gradient(180deg,#ffcb4f,#f59313);color:#57230c}
+#hearts i{width:clamp(18px,6vw,29px);height:clamp(18px,6vw,29px);filter:drop-shadow(0 2px 2px #290e1c99)}
+#hearts .empty{filter:grayscale(1);opacity:.58}
+#inventory-controls button{border-radius:50%;height:calc(50px * var(--ui));width:calc(50px * var(--ui));background:radial-gradient(#317fa5,#102044);border:2px solid #ffdc87}
+#inventory-controls button:disabled{opacity:.86;filter:saturate(.72)}
+#inventory-controls button>span,.shop-icon[data-pickup],.feather-icon,.gold-token{
+ background:url("assets/Props.webp") no-repeat;background-size:300% 300%;font-size:0!important;display:inline-block;width:34px;height:34px;color:transparent;vertical-align:middle}
+#inventory-controls button>span{width:78%;height:78%}
+#inventory-controls small{display:none}
+.feather-icon,.gold-token{background-position:100% 0;width:21px;height:21px}
+#hud .hud-left,#chase,#pause,#stage{background:linear-gradient(#152450ed,#151231e6);border:1px solid #f4c674;box-shadow:0 3px 10px #210b2038}
+#stage{padding:5px 9px;border-radius:14px}
+#menu .best-line,#menu .tagline{color:white;text-shadow:0 1px 3px #20081b,0 0 5px #351324}
+@media(max-height:510px){#menu nav button:where(:not(#start)) span{height:22px;width:22px}#inventory-controls button{height:42px;width:42px}}
+#menu nav #characters-open span{background-position:0 50%}
+#menu nav #garage-open span{background-position:50% 50%}
+#menu nav #missions-open span{background-position:100% 50%}
+#menu nav #settings-open span{background-position:100% 0}
+#pause i{display:inline-block;width:13px;height:17px;border:solid #ffe4a3;border-width:0 4px;vertical-align:middle}
+#inventory-controls button>span,.shop-icon[data-pickup]{background-size:361% 361%}
+#inventory-controls [data-use=shield] span,.shop-icon[data-pickup=shield]{background-position:4.7% 44.7%}
+#inventory-controls [data-use=magnet] span,.shop-icon[data-pickup=magnet]{background-position:50% 44.7%}
+#inventory-controls [data-use=glide] span,.shop-icon[data-pickup=glide]{background-position:96.6% 42.5%}
+#stage{z-index:2}
