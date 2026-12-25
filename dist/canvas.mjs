@@ -59,12 +59,27 @@ function runner(c,name,gear,x,y,size,phase,face,slide=false,air=false){
   }
   dot(0,-60,.52,2,gold);
  }
- dot(0,-73,24,3.1,name==='festival'?'#ff784a':gold,-.08);
+ if(name==='festival'){
+  for(let j=0;j<4;j++)dot(0,-75-j*3,25-j*1.5,6,j%2?'#ffac26':'#e8591b',j%2?.14:-.14);
+  dot(-15,-80,5,6,'#e83b47');dot(-15,-80,2,3,gold);
+ }
+ if(name==='royal'||name==='peacock'){
+  for(let j=-3;j<=3;j++){
+   const y=-79+Math.abs(j)*1.4;
+   dot(j*6,y,5,12,gold,j*.15);
+   dot(j*6,y,3.6,9,name==='royal'?'#e18a26':'#02836e',j*.15);
+   dot(j*6,y-4,1.8,2.7,name==='royal'?'#bf1951':'#25dcfe');
+  }
+ }
+ if(name==='cowherd'){
+  for(let i=-5;i<=5;i++)dot(i*2.8,-32-i*i*.51,2.5,2.5,i%2?'#ffe391':'ivory');
+ }
+ dot(0,-73,24,3.1,name==='cowherd'?'#f35440':name==='festival'?'#ff784a':gold,-.08);
  for(let j=-3;j<=3;j++)dot(j*6,-73-j*.48,1.12,1.12,'#fff9cc');
  dot(11,-74,4,4,'#f9e7a2');dot(11,-74,3,3,'#c32b48');
  if(name==='radha'){
   for(let i=0;i<6;i++)dot(16+Math.cos(i)*5,-68+Math.sin(i)*5,3.4,3.4,'#ff859e');
- }else{
+ }else if(name!=='cowherd'||gear==='plume'){
   const k=gear==='plume'?1.3:1;
   dot(15,-85,7*k,14*k,'#06756f',.52);
   for(let j=0;j<6;j++)dot(10+j*1.8,-77-j*2,6*k,.8,j%2?'#6fd687':'#0eb692',.35);
@@ -140,7 +155,14 @@ export class CanvasWorld{
     if(n%2===0)c.drawImage(art.Decor.image,3,840,410,410,center+side*4.8*scale*p-scale*p,y-1.6*scale*p,2*scale*p,1.7*scale*p);
    }
   }
-  if(menu){runner(c,this.name,this.gear,w>=h?w*.31:center,h*.73,h*.48,0,true);return}
+  if(menu){
+   const x=w>=h?w*.31:center,size=Math.min(h*.48,w*.9);
+   const mist=c.createRadialGradient(x,h*.5,0,x,h*.5,h*.65);
+   mist.addColorStop(0,'#fff3bf91');mist.addColorStop(1,'#002b39cd');
+   c.fillStyle=mist;c.fillRect(0,0,w,h);
+   oval(c,x,h*.728,size*.28,size*.034,'#301c1c66');
+   runner(c,this.name,this.gear,x,h*.73,size,0,true);return
+  }
   const lead=r.intro?2-21*Math.max(0,(2.5-r.intro)/2.5):-19+Math.min(9,r.chaseFeathers*.6);
   draw.push({z:lead,type:'rival',lane:r.intro?Math.min(.88,r.intro*.5):r.rivalX/2.55},...r.objects);
   for(const o of draw.sort((a,b)=>a.z-b.z)){
