@@ -29,7 +29,7 @@
 #hud .meters,#hud .earn,#hud #pause,#hud #stage,#hud #chase{display:flex;position:static;transform:none;background:var(--panel);color:var(--cream);align-items:center;margin:0;gap:.5em;border:1px solid var(--line);box-shadow:0 3px 10px #001f3033;min-width:0;width:auto;max-width:none;border-radius:17px;padding:0 .8em;min-height:44px}
 #hud .meters{flex-direction:column;gap:0;justify-content:center}
 #hud #hearts{display:flex;gap:2px;margin:0}
-#hud #hearts i{display:block;width:1.32em;height:1.32em;font-size:clamp(12px,1.7cqh,20px);background:url(assets/Icons.webp) 0 0/300% 300%}
+#hud #hearts i{display:block;width:clamp(16px,2.4cqh,26px);height:clamp(16px,2.4cqh,26px);background:url(assets/Icons.webp) 0 0/300% 300%}
 #hud .earn{justify-self:end;justify-content:center;font-weight:700}
 #hud #score{font-size:1.32em}
 #hud .earn small{color:#b1dad4;text-transform:uppercase;font-size:.7em;letter-spacing:.08em}
@@ -147,4 +147,14 @@
  #results #again,#results .exit-row,#results #retry-save{grid-column:2}
  #results #again{grid-row:5;margin:4px 0}
  #results .exit-row{grid-row:6;margin-top:7px}
+}
+@container (max-height:500px) and (min-aspect-ratio:1.5){
+ #playfield #results .result-sheet{grid-template-rows:auto auto auto auto auto auto;align-content:start;row-gap:4px;padding:10px 14px}
+ #results #finisher{height:19cqh}
+ #results .podium{gap:0}
+ #results #result-sub,#results #result-goal{margin:0}
+ #results .personal{margin-top:4px}
+ #results .exit-row{margin-top:4px}
+ #results #share-run{padding:6px 0}
+ #results .result-grid{padding:6px 0}
 }

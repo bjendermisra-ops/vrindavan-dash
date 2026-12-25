@@ -166,4 +166,4 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;if(documen
 try{const [trail]=await Promise.all([
  fetch(new URL('./gali.tmj',import.meta.url)).then(r=>r.json()).then(opening),
  loadArt(),loadPlayers()
- ]);points=trail;world=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})?new World(canvas,settings.quality):new (await import('./canvas.mjs?v=21')).CanvasWorld(canvas,settings.quality);world.character(character);world.dress(economy.state.equipped);stats();$('#loading').hidden=true;requestAnimationFrame(frame);}catch(err){console.error(err);$('#loading').hidden=true;$('#error').hidden=false;}
+ ]);points=trail;world=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})?new World(canvas,settings.quality):new (await import('./canvas.mjs?v=22')).CanvasWorld(canvas,settings.quality);world.character(character);world.dress(economy.state.equipped);stats();$('#loading').hidden=true;requestAnimationFrame(frame);}catch(err){console.error(err);$('#loading').hidden=true;$('#error').hidden=false;}
