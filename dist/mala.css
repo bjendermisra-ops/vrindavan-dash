@@ -158,3 +158,12 @@
  #results #share-run{padding:6px 0}
  #results .result-grid{padding:6px 0}
 }
+#turntable{position:absolute;inset:22% 12% 24%;cursor:grab;touch-action:none;display:grid;align-items:end;justify-items:center}
+#turntable:active{cursor:grabbing}
+#turntable span{font-size:11px;letter-spacing:.04em;background:#002638d9;padding:5px 13px;border-radius:18px;pointer-events:none;color:#ffe3aa}
+#turntable:active span{opacity:0}
+#turntable:focus-visible{outline:2px solid #ffdb6b}
+@container(min-aspect-ratio:1){#turntable{inset:12% 47% 8% 4%}}
+#menu #lobby-hero{pointer-events:auto;cursor:grab;touch-action:none;max-width:100%;height:auto}
+#menu #lobby-hero:active{cursor:grabbing}
+#menu .wordmark{pointer-events:none}

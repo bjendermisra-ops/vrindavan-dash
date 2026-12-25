@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {profile,oval,curve,ring,pivot} from './character.mjs';
+import {profile,oval,curve,ring,pivot} from './character.mjs?v=30';
 // Original pot-thief character; fully articulated and deliberately non-frightening.
 export function makeDanav(){
  const root=new T.Group(),body=pivot(root,[0,0,0]),skin='#8766a2',gold='#f3c568';
@@ -17,6 +17,15 @@ export function makeDanav(){
  ring(head,gold,[side*.34,-.1,0],.07,.014,0);
  }
  oval(head,'#b18ab8',[0,-.065,-.29],[.06,.07,.035]);curve(head,'#f5d9dd',[[-.09,-.23,-.22],[0,-.25,-.24],[.09,-.23,-.22]],.012);
+ for(let i=0;i<10;i++){
+  const a=i*Math.PI/5;
+  oval(head,'#332242',[.268*Math.sin(a),.218,.224*Math.cos(a)],[.103,.116,.089]);
+ }
+ for(const s of [-1,1]){
+  oval(body,'#7a323a',[s*.377,1.504,0],[.2,.123,.246]);
+  ring(body,gold,[s*.377,1.468,0],.197,.023);
+ }
+ curve(body,gold,[[-.31,1.51,-.08],[0,1.19,-.26],[.31,1.51,-.08]],.026);
  const limbs=[];
  for(const side of [-1,1]){
  const leg=pivot(body,[side*.18,.75,0]);profile(leg,'#184aad',[[0,.16,.16],[-.24,.14,.15],[-.34,.10,.11]],undefined,.04);

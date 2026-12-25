@@ -1,3 +1,4 @@
+import {duelStep} from './duel.mjs';
 import {flight} from './flight.mjs';
 import {evade} from './trail.mjs';
 export const STAGES=['Vrindavan Gali','Yamuna Ghat','Kadamba Forest'];
@@ -45,16 +46,19 @@ export class Run {
   this.decision=.38;
  }
  this.rivalX+=(this.rivalLane*2.55-this.rivalX)*(1-Math.exp(-6*dt));
- if(this.distance>=this.nextRow){this.spawn();this.nextRow=this.distance+Math.max(39,this.speed*1.7)+this.random()*5;}
- for(const o of this.objects){o.z+=this.speed*dt;if(!o.done&&o.z>=1.1&&o.z<=3.5){const same=Math.abs(this.x-o.lane*2.55)<.9;
+ duelStep(this);
+ if(this.distance>=this.nextRow){
+ const arrival=(this.distance+122)%450;
+ if(arrival<225||arrival>389)this.spawn();this.nextRow=this.distance+Math.max(39,this.speed*1.7)+this.random()*5;}
+ for(const o of this.objects){o.z+=(o.velocity??this.speed)*dt;if(!o.done&&o.z>=1.1&&o.z<=3.5){const same=Math.abs(this.x-o.lane*2.55)<.9;
  if(['glide','shield','magnet'].includes(o.type)){if(same){o.done=true;if(o.type==='shield')this.shield=1;else if(o.type==='magnet')this.magnet=POWER_DURATION;else{this.glide=POWER_DURATION;this.slide=0;this.flightFrame=-1;this.jump=0;this.vy=0;}this.events.push(o.type);}}
  else if(o.type==='coin'){const reachable=Math.abs((o.y??.95)-(1+this.jump+this.glideHeight))<1.05;if((same&&(reachable||this.glide>0))||this.magnet>0){o.done=true;o.collected=true;this.feathers++;this.chaseFeathers++;this.combo++;
  if(this.combo%10===0){this.rush=6;this.events.push('rush');}
  if(this.rush>0)this.score+=20;this.bestCombo=Math.max(this.combo,this.bestCombo);this.events.push('collect');}}
- else if(same){o.done=true;const safe=this.glide>0||this.glideHeight>.25||(o.type==='cart'?this.jump>.9:this.slide>0);if(!safe&&this.invincible<=0){if(this.shield){this.shield=0;this.events.push('shield-block');}else{this.hearts--;this.cleanStart=this.distance;this.events.push('hit');}this.invincible=2.2;this.combo=0;this.rush=0;if(this.hearts<=0){this.state='over';this.events.push('over');}}else if(safe){this.score+=this.rush?50:25;this.dodges++;if(o.type==='cart'&&this.jump>.9&&!this.glide)this.cartJumps++;this.events.push('dodge');}}
+ else if(same){o.done=true;const safe=this.glide>0||this.glideHeight>.25||(o.type==='arch'?this.slide>0:this.jump>.9);if(!safe&&this.invincible<=0){if(this.shield){this.shield=0;this.events.push('shield-block');}else{if(o.type==='ember'&&this.duel)this.duel.clean=false;this.hearts--;this.cleanStart=this.distance;this.events.push('hit');}this.invincible=2.2;this.combo=0;this.rush=0;if(this.hearts<=0){this.state='over';this.events.push('over');}}else if(safe){this.score+=this.rush?50:25;this.dodges++;if(o.type==='cart'&&this.jump>.9&&!this.glide)this.cartJumps++;this.events.push('dodge');}}
  }if(!o.done&&o.z>3.5){if(o.type==="coin")this.combo=0;o.done=true;}}
  this.objects=this.objects.filter(o=>o.z<10);
- if(this.state==='running'&&this.chaseFeathers>=15&&this.distance>180+this.catches*250){this.chaseFeathers=0;this.catches++;this.score+=300;this.catchAnimation=1.8;this.events.push('catch');}
+ if(!this.duel&&this.state==='running'&&this.chaseFeathers>=15&&this.distance>180+this.catches*250){this.chaseFeathers=0;this.catches++;this.score+=300;this.catchAnimation=1.8;this.events.push('catch');}
  this.score+=this.speed*dt;if(this.mode==='mission'&&this.distance>=this.target&&this.state==='running'){this.state='won';this.events.push('won');}
  }
 }

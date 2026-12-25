@@ -1,4 +1,6 @@
-import {loadPlayers,portrait} from './players.mjs?v=21';
+import {duelHint} from './duel.mjs';
+import {actor,dress,turn} from './rig.mjs?v=30';
+import {portrait,Raster} from './soft3d.mjs?v=30';
 import {opening,startTrail} from './trail.mjs';
 let points;
 import {loadArt} from './art.mjs?v=16';
@@ -10,25 +12,46 @@ import {keyAction,swipeAction} from './input.mjs';
 import {Economy,POWERS} from './economy.mjs';
 import {GameAudio} from './audio.mjs';
 import {BADGES,cleanProgress,recordRun} from './progress.mjs';
-import {Run,STAGES} from './engine.mjs?v=16';
+import {Run,STAGES} from './engine.mjs?v=30';
 import {CHARACTERS} from './roster.mjs';
-import {World} from './world.mjs?v=21';
+import {World} from './world.mjs?v=30';
 const $=s=>document.querySelector(s);let world,run,mode='endless',level=1,character='krishna',screen='menu',last=0,toastTimer,finished=false,powerStamp="";
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('vd-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('vd-'+k,JSON.stringify(v))}catch{}}};
 const settings={sound:true,music:true,musicVolume:.45,sfxVolume:.75,quality:'auto',vibration:true,...store.get('settings',{})};const audio=new GameAudio(settings);let progress=cleanProgress(store.get('progress',{})),footTimer=0;document.addEventListener('pointerdown',()=>audio.unlock(),{once:true});character=store.get('character','krishna');if(!CHARACTERS.some(c=>c.id===character))character='krishna';let best=store.get('best',0),unlocked=store.get('unlocked',1);let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{throw Error('Storage unavailable')}};}const economy=new Economy(storage);let bank=economy.state.coins,runId='',settlement=null;if(!economy.state.owned.includes(character))character='krishna';
 function sound(){audio.effect('ui');}
 function toast(text){clearTimeout(toastTimer);$('#toast').textContent=text;$('#toast').classList.add('show');toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2200)}
+const display=$('#lobby-hero'),context=display.getContext('2d'),preview=new Raster(480);
+let mannequin,previous='',lastDraw=-100,spin=0,dragId=null,from=0;
+function renderLobby(now){
+ if(!mannequin||!$('#modal').hidden||now-lastDraw<50)return;
+ lastDraw=now;
+ turn(mannequin,now*.001,spin+.18*Math.sin(now*.00082));
+ context.clearRect(0,0,480,480);
+ preview.paint(context,mannequin,240,471,460);
+}
+display.onpointerdown=e=>{
+ dragId=e.pointerId;from=e.clientX;display.setPointerCapture(dragId);
+};
+display.onpointermove=e=>{
+ if(e.pointerId!==dragId)return;
+ spin+=(e.clientX-from)*6/display.clientWidth;from=e.clientX;
+};
+display.onlostpointercapture=()=>{dragId=null};
 function updateLobby(){
  const hero=CHARACTERS.find(c=>c.id===character);
  const src=portrait(character,economy.state.equipped,'full');
  $('#wearing').textContent=hero.name;
- $('#lobby-hero').src=src;
- $('#lobby-hero').alt=hero.name;
+ if(previous!==character){
+  mannequin=actor(character);previous=character;spin=0;
+ }
+ dress(mannequin,economy.state.equipped);
+ display.setAttribute('aria-label',hero.name+' · drag to rotate');
+ renderLobby(performance.now());
  $('#finisher').src=src;
 }
 function stats(){updateLobby();bank=economy.state.coins;$('#best').textContent=Math.floor(best)+' m';$('#bank').textContent=$('#hero-bank').textContent=bank.toLocaleString();}
 let previewCharacter=character;
-function updateCharacterPreview(){const c=CHARACTERS.find(c=>c.id===previewCharacter);world.character(c.id);world.dress(economy.state.equipped);$('#character-name').textContent=c.name;$('#character-detail').textContent=c.detail+(economy.state.owned.includes(c.id)?' · Owned':` · ${c.price} coins`);document.querySelectorAll('[data-char]').forEach(b=>b.classList.toggle('selected',b.dataset.char===c.id));const owned=economy.state.owned.includes(c.id);$('#character-select').textContent=owned?(c.id===character?'Selected':'Select'):`Unlock · ${c.price} coins`;$('#character-select').disabled=!owned&&economy.state.coins<c.price;}
+function updateCharacterPreview(){world.spin=0;const c=CHARACTERS.find(c=>c.id===previewCharacter);world.character(c.id);world.dress(economy.state.equipped);$('#character-name').textContent=c.name;$('#character-detail').textContent=c.detail+(economy.state.owned.includes(c.id)?' · Owned':` · ${c.price} coins`);document.querySelectorAll('[data-char]').forEach(b=>b.classList.toggle('selected',b.dataset.char===c.id));const owned=economy.state.owned.includes(c.id);$('#character-select').textContent=owned?(c.id===character?'Selected':'Select'):`Unlock · ${c.price} coins`;$('#character-select').disabled=!owned&&economy.state.coins<c.price;}
 function closeCharacters(){world.menuLayout='home';world.character(character);world.dress(economy.state.equipped);$('#character-screen').hidden=true;$('#menu').hidden=false;screen='menu';}
 $('#characters-open').onclick=()=>{audio.effect('ui');screen='characters';previewCharacter=character;world.menuLayout='characters';$('#menu').hidden=true;$('#character-screen').hidden=false;$('#character-roster').innerHTML=CHARACTERS.map(c=>`<button data-char="${c.id}" aria-label="${c.name}" style="--outfit:${c.color}"><img class="roster-portrait" data-portrait="${c.id}" alt=""><small>${economy.state.owned.includes(c.id)?'': '🔒 '}${c.short}</small></button>`).join('');document.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{previewCharacter=b.dataset.char;updateCharacterPreview();audio.effect('ui');});updateCharacterPreview();let portraitIndex=0;function loadPortrait(){if(screen!=='characters'||portraitIndex>=CHARACTERS.length)return;const id=CHARACTERS[portraitIndex++].id,el=document.querySelector('[data-portrait="'+id+'"]');if(el)el.src=world.portrait(id);requestAnimationFrame(loadPortrait);}requestAnimationFrame(loadPortrait);};
 $('#character-back').onclick=closeCharacters;
@@ -37,7 +60,7 @@ $('#character-prev').onclick=()=>cycleCharacter(-1);$('#character-next').onclick
 $('#character-select').onclick=()=>{if(!economy.state.owned.includes(previewCharacter)){const purchase=economy.buyCharacter(previewCharacter);if(!purchase.ok){toast(purchase.error);return;}audio.effect('badge');toast('Character unlocked!');}character=previewCharacter;store.set('character',character);closeCharacters();stats();audio.effect('ui');};
 function hud(visible){for(let id of ['hud','stage','controls','chase','active-powers','inventory-controls'])$('#'+id).hidden=!visible;}
 function showModal(html){$('#modal-content').innerHTML=html;$('#modal').hidden=false;}
-function guide(startAfter=false){showModal(`<span class="eyebrow">YOUR FIRST ADVENTURE</span><h2>Ready, little Krishna?</h2><div class="instruction"><strong>↔</strong><p><b>Swipe left / right</b>Change lanes. Follow the golden makhan tokens.</p></div><div class="instruction"><strong>↑</strong><p><b>Swipe up to jump</b>Leap over the wooden carts.</p></div><div class="instruction"><strong>↓</strong><p><b>Swipe down to slide</b>Duck under the flower gates.</p></div><div class="instruction"><strong>◈</strong><p><b>Catch a little mischief</b>Collect 15 makhan tokens to recover the mala from the danav. Pick up a peacock feather to fly for 8 seconds. The red magnet attracts tokens for 8 seconds; the blue shield blocks one hit.</p></div><p>Collect 10 in a row for 6 seconds of bonus points. 3 hearts per run. Your best distance and makhan save on this device. Keyboard: arrows / WASD · Space: jump · Esc / P: pause · 1–3: bag powers · F: fullscreen. Mouse users can also drag across the playfield.</p><button class="primary" id="guide-done">${startAfter?'LET’S RUN':'GOT IT'} <span>➜</span></button>`);$('#guide-done').onclick=()=>{$('#modal').hidden=true;store.set('tutorial-v4',true);if(startAfter)start()};}
+function guide(startAfter=false){showModal(`<span class="eyebrow">YOUR FIRST ADVENTURE</span><h2>Ready, little Krishna?</h2><div class="instruction"><strong>↔</strong><p><b>Swipe left / right</b>Change lanes. Follow the golden makhan tokens.</p></div><div class="instruction"><strong>↑</strong><p><b>Swipe up to jump</b>Leap over the wooden carts.</p></div><div class="instruction"><strong>↓</strong><p><b>Swipe down to slide</b>Duck under the flower gates.</p></div><div class="instruction"><strong>◈</strong><p><b>Catch a little mischief</b>Collect 15 makhan tokens to recover the mala from the danav. Pick up a peacock feather to fly for 8 seconds. The red magnet attracts tokens for 8 seconds; the blue shield blocks one hit.</p></div><p>Dodge or jump over the Danav’s fireballs. Collect 10 in a row for 6 seconds of bonus points. 3 hearts per run. Your best distance and makhan save on this device. Keyboard: arrows / WASD · Space: jump · Esc / P: pause · 1–3: bag powers · F: fullscreen. Mouse users can also drag across the playfield.</p><button class="primary" id="guide-done">${startAfter?'LET’S RUN':'GOT IT'} <span>➜</span></button>`);$('#guide-done').onclick=()=>{$('#modal').hidden=true;store.set('tutorial-v4',true);if(startAfter)start()};}
 function start(){if(!bankRun())return;runId=globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();settlement=null;audio.startMusic();audio.effect('power');footTimer=0;$('#modal').hidden=true;$('#active-powers').textContent='';powerStamp='';$('#menu').hidden=true;$('#character-screen').hidden=true;$('#results').hidden=true;hud(false);$('#toast').classList.remove('show');world.clear();run=new Run({mode,level});run.bestTarget=Math.floor(best);run.recordPassed=false;run.dailyDay=today();run.intro=store.get('seen-mala',false)?0:4;if(!run.intro)run.events.push('intro-end');$('#intro-overlay').hidden=!run.intro;$('#controls').hidden=true;$('#inventory-controls').hidden=true;$('#intro-caption').textContent='The mala is in danger…';startTrail(run,points);prevStage=0;finished=false;screen='play';$('#stage-name').textContent=STAGES[0];$('#play-hint').textContent=controlHint;}
 function home(){if(!bankRun())return;$('#intro-overlay').hidden=true;audio.stopMusic();screen='menu';world.menuLayout='home';$('#character-screen').hidden=true;$('#menu').hidden=false;$('#modal').hidden=true;$('#results').hidden=true;hud(false);world.clear();run=null;stats();}
 function pause(){if(screen!=='play'||!run||run.state!=='running')return;screen='pause';audio.silence();showModal(`<span class="eyebrow">${STAGES[run.stage]}</span><h2>Run paused</h2><p>${Math.floor(run.distance).toLocaleString()} m &nbsp; · &nbsp; ${run.feathers} makhan</p><button id="resume" class="primary">KEEP RUNNING <span>➜</span></button><button id="restart" class="secondary">Start this run again</button><button id="pause-settings" class="secondary">Music & settings</button><button id="quit" class="text-button">Back to home</button>`);$('#resume').onclick=resume;$('#restart').onclick=start;$('#quit').onclick=home;$('#pause-settings').onclick=openSettings;}
@@ -114,6 +137,22 @@ const touchDevice=matchMedia('(pointer:coarse)').matches;
 const controlHint=touchDevice?'SWIPE ← → DODGE · ↑ JUMP · ↓ SLIDE':'ARROWS / WASD · SPACE JUMP · P PAUSE · 1–3 POWERS';
 let touch=null;
 const canvas=$('#scene');
+const swivel=$('#turntable');
+let held=null;
+swivel.onpointerdown=e=>{
+ held={id:e.pointerId,x:e.clientX,start:world.spin||0};
+ swivel.setPointerCapture(e.pointerId);
+};
+swivel.onpointermove=e=>{
+ if(held?.id===e.pointerId)world.spin=held.start+(e.clientX-held.x)*Math.PI*2/swivel.clientWidth;
+};
+swivel.onlostpointercapture=()=>held=null;
+swivel.onkeydown=e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.stopPropagation();world.spin=(world.spin||0)+(e.key==='ArrowLeft'?-1:1)*.4;
+ }
+};
+
 canvas.addEventListener('pointerdown',e=>{if(screen!=='play'||!e.isPrimary||e.button!==0)return;touch={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(!touch||e.pointerId!==touch.id)return;const action=swipeAction(e.clientX-touch.x,e.clientY-touch.y,canvas.clientWidth,canvas.clientHeight);if(action){input(action);touch=null;}});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>touch=null);
@@ -151,19 +190,25 @@ let dprMedia;
 function watchDpr(){dprMedia?.removeEventListener?.('change',onDpr);dprMedia=matchMedia(`(resolution: ${devicePixelRatio||1}dppx)`);dprMedia.addEventListener?.('change',onDpr);}
 function onDpr(){watchDpr();scheduleResize();}
 watchDpr();applyDisplay();
-const beat=Number(new URLSearchParams(location.search).get('beat'));if(Number.isSafeInteger(beat)&&beat>0&&beat<1e8)document.querySelector('.tagline').textContent='Friend challenge · Beat '+beat+' m';
+const beat=Number(new URLSearchParams(location.search).get('beat'));if(Number.isSafeInteger(beat)&&beat>0&&beat<1e8)$('#best').parentElement.firstChild.textContent='Beat '+beat+' m · Best ';
 window.addEventListener('blur',()=>{touch=null;if(screen==='play')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(screen==='play')pause();audio.silence();}});window.addEventListener('resize',scheduleResize);$('#scene').addEventListener('webglcontextlost',e=>{e.preventDefault();pause();$('#error-message').textContent='The 3D graphics connection was interrupted. Reload to start a fresh run; your saved best and makhan are safe.';$('#error').hidden=false;});
 let prevStage=0,lastHud=0;
-function frame(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;if(document.hidden){requestAnimationFrame(frame);return;}try{if(screen==='play'&&run){const priorJump=run.jump;run.advance(dt);if(run.bestTarget>0&&!run.recordPassed&&Math.floor(run.distance)>run.bestTarget){run.recordPassed=true;audio.effect('badge');toast('New personal best!');}if(priorJump>0&&run.jump===0)audio.effect('land');footTimer+=dt;if(!run.intro&&!run.jump&&!run.slide&&!run.glide&&footTimer>3.14159/(16+(run.speed-12)*.6)){audio.effect('step');footTimer=0;}for(const event of run.events.splice(0)){if(event==='rush'){toast('Makhan rush! +20 per token · Double dodge points');audio.effect('badge');}if(event==='intro-grab'){$('#intro-caption').textContent='The danav took the mala! Catch him!';audio.effect('hit');}if(event==='intro-end'){
+function frame(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;if(document.hidden){requestAnimationFrame(frame);return;}try{if(screen==='play'&&run){const priorJump=run.jump;run.advance(dt);if(run.bestTarget>0&&!run.recordPassed&&Math.floor(run.distance)>run.bestTarget){run.recordPassed=true;audio.effect('badge');toast('New personal best!');}if(priorJump>0&&run.jump===0)audio.effect('land');footTimer+=dt;if(!run.intro&&!run.jump&&!run.slide&&!run.glide&&footTimer>3.14159/(16+(run.speed-12)*.6)){audio.effect('step');footTimer=0;}for(const event of run.events.splice(0)){if(event==='cast')audio.effect('hit');
+ if(event==='perfect-duel'||event==='duel-end'){audio.effect('badge');toast(event==='perfect-duel'?'Perfect dodge · +450':'Attack survived · +150');}
+ if(event==='rush'){toast('Makhan rush! +20 per token · Double dodge points');audio.effect('badge');}if(event==='intro-grab'){$('#intro-caption').textContent='The danav took the mala! Catch him!';audio.effect('hit');}if(event==='intro-end'){
  store.set('seen-mala',true);hud(true);
  if(mode==='mission')toast('Trail '+level+' · Reach '+run.target+' m');
  $('#intro-overlay').hidden=true;$('#controls').hidden=false;$('#inventory-controls').hidden=false;audio.effect('power');}if(['shield','magnet','shield-block'].includes(event))audio.effect(event);if(event==='shield')toast('Shield ready · blocks one hit');if(event==='magnet')toast('Magnet · 8 seconds');if(event==='shield-block')toast('Shield protected you!');if(event==='collect')audio.effect('collect',run.combo);if(event==='hit'){audio.effect('hit');$('#hit-flash').style.opacity='.8';setTimeout(()=>$('#hit-flash').style.opacity='0',230);if(settings.vibration&&navigator.vibrate)navigator.vibrate(70);toast(run.hearts?'Careful! You have '+run.hearts+' hearts left':'A brave little run!');}if(event==='catch'){toast('Mala recovered! +300 · Keep running!');audio.effect('catch');}if(event==='glide'){toast('Peacock glide · 8 seconds');audio.effect('power');}if(event==='glide-end'){toast('Landing softly…');audio.effect('land');}if(event==='won'||event==='over')result();}
  if(screen==='play'&&now-lastHud>=66){lastHud=now;document.querySelectorAll('[data-use]').forEach(b=>{const id=b.dataset.use;b.hidden=!economy.state.inventory[id];b.disabled=run.intro>0||run[id]>0||!economy.state.inventory[id];b.querySelector('b').textContent=economy.state.inventory[id];});$('#score').textContent=Math.floor(run.score+run.feathers*10).toLocaleString();$('#distance').textContent=Math.floor(run.distance);$('#feathers').textContent=run.feathers;const stamp=[run.shield,Math.ceil(run.glide*10),Math.ceil(run.magnet*10)].join(':');if(stamp!==powerStamp){powerStamp=stamp;$('#active-powers').innerHTML=(run.shield?'<div class="power-card shield"><b>◈ SHIELD</b><small>1 hit protected</small></div>':'')+[['glide','🪶','GLIDE'],['magnet','🧲','MAGNET']].filter(([key])=>run[key]>0).map(([key,icon,label])=>`<div class="power-card ${run[key]<2?'expiring':''}"><b>${icon} ${label} <em>${Math.ceil(run[key])}s</em></b><div class="power-track"><i style="width:${run[key]/8*100}%"></i></div></div>`).join('');}if($('#hearts').dataset.count!=run.hearts){$('#hearts').dataset.count=run.hearts;$('#hearts').innerHTML='<i></i>'.repeat(run.hearts)+'<i class=empty></i>'.repeat(3-run.hearts);}$('#hearts').setAttribute('aria-label',run.hearts+' hearts');$('#chase-count').textContent=Math.min(15,run.chaseFeathers);$('#stage-name').textContent=STAGES[run.stage];$('#stage-progress').style.width=(mode==='mission'?Math.min(100,run.distance/run.target*100):(run.distance%450)/4.5)+'%';if(run.stage!==prevStage){toast('Welcome to '+STAGES[run.stage]);if(run.stage===1)audio.effect('ghat-bell');prevStage=run.stage;}$('#controls').hidden=screen!=='play'||run.intro>0||run.distance>75&&!run.rush&&run.combo<5&&!(run.bestTarget>run.distance&&run.bestTarget-run.distance<65);
- if(run.rush>0)$('#play-hint').textContent='MAKHAN RUSH  ✦  '+Math.ceil(run.rush)+'s';
+ if(run.duel){
+  $('#controls').hidden=false;
+  $('#play-hint').textContent=duelHint(run);
+  $('#stage-name').textContent='Danav · '+run.duel.wave+' / 3';
+ }else if(run.rush>0)$('#play-hint').textContent='MAKHAN RUSH  ✦  '+Math.ceil(run.rush)+'s';
  else if(run.bestTarget>0&&run.bestTarget>=run.distance&&run.bestTarget-run.distance<65)$('#play-hint').textContent='YOUR BEST · '+run.bestTarget+' m';else if(run.distance>75)$('#play-hint').textContent=run.combo>=5?'✦ '+run.combo+' MAKHAN STREAK':'COLLECT 15 MAKHAN TO CATCH THE DANAV';else $('#play-hint').textContent=controlHint;}}
- if(screen!=='menu')world.update(screen==='pause'||screen==='result'?0:dt,run,screen==='menu'||screen==='characters');requestAnimationFrame(frame);}catch(err){audio.silence();console.error(err);$('#error-message').textContent='The run encountered a technical issue. Reload to try again.';$('#error').hidden=false;}}
+ if(screen==='menu')renderLobby(now);else world.update(screen==='pause'||screen==='result'?0:dt,run,screen==='menu'||screen==='characters');requestAnimationFrame(frame);}catch(err){audio.silence();console.error(err);$('#error-message').textContent='The run encountered a technical issue. Reload to try again.';$('#error').hidden=false;}}
 try{const [trail]=await Promise.all([
  fetch(new URL('./gali.tmj',import.meta.url)).then(r=>r.json()).then(opening),
- loadArt(),loadPlayers()
- ]);points=trail;world=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})?new World(canvas,settings.quality):new (await import('./canvas.mjs?v=22')).CanvasWorld(canvas,settings.quality);world.character(character);world.dress(economy.state.equipped);stats();$('#loading').hidden=true;requestAnimationFrame(frame);}catch(err){console.error(err);$('#loading').hidden=true;$('#error').hidden=false;}
+ loadArt()
+ ]);points=trail;world=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})?new World(canvas,settings.quality):new (await import('./canvas.mjs?v=30')).CanvasWorld(canvas,settings.quality);world.character(character);world.dress(economy.state.equipped);stats();$('#loading').hidden=true;requestAnimationFrame(frame);}catch(err){console.error(err);$('#loading').hidden=true;$('#error').hidden=false;}

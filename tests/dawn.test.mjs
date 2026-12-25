@@ -57,7 +57,7 @@ test('construct all scene meshes and advance across three stages with a stub GPU
  }finally{delete globalThis.document;T.TextureLoader.prototype.loadAsync=original}
 });
 test('Canvas mode projects all three routes and supports pause and resize',async()=>{
- const {CanvasWorld}=await import('../dist/canvas.mjs?v=22');
+ const {CanvasWorld}=await import('../dist/canvas.mjs?v=30');
  const {art}=await import('../dist/art.mjs?v=16');
  for(const name of ['Vistas','Paths','Props','Decor'])art[name]={image:{}};
  let draws=0;
