@@ -1,7 +1,6 @@
 import * as T from './vendor/three.module.js';
-const art={};
-const props=[[20,4,390,392],[421,10,411,367],[881,35,327,330],[59,402,306,330],[466,411,325,316],[873,382,368,350],[55,750,320,490],[468,736,324,507],[877,735,300,508]];
-const outfits=['festival','peacock','cowherd','radha','royal'];
+export const art={};
+export const props=[[20,4,390,392],[421,10,411,367],[881,35,327,330],[59,402,306,330],[466,411,325,316],[873,382,368,350],[55,750,320,490],[468,736,324,507],[877,735,300,508]];
 export async function loadArt(){
  const loader=new T.TextureLoader();
  await Promise.all(['Vistas','Paths','Props','Decor'].map(async key=>{

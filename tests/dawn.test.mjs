@@ -5,7 +5,7 @@ import {Run} from '../dist/engine.mjs';
 import {opening,startTrail,evade} from '../dist/trail.mjs';
 import {flight} from '../dist/flight.mjs';
 import {World} from '../dist/world.mjs';
-import {loadArt} from '../dist/art.mjs?v=15';
+import {loadArt} from '../dist/art.mjs?v=16';
 import * as T from '../dist/vendor/three.module.js';
 const points=opening(JSON.parse(readFileSync(new URL('../dist/gali.tmj',import.meta.url))));
 test('Jolt trajectory is consumed to landing, including repeated jumps',()=>{

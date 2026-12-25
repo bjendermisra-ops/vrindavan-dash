@@ -1,12 +1,12 @@
 import {batch} from './batch.mjs';
-import {prop,scenery} from './art.mjs?v=15';
+import {prop,scenery} from './art.mjs?v=16';
 import {renderRatio} from './display.mjs';
 import {surface} from './materials.mjs';
 import {makeDanav,animateDanav} from './danav.mjs';
 import {frameCamera} from './camera.mjs?v=14';
 import * as T from './vendor/three.module.js';
-import {makeHero,animateHero} from './character.mjs?v=15';
-export {makeHero,animateHero} from './character.mjs?v=15';
+import {makeHero,animateHero} from './character.mjs?v=16';
+export {makeHero,animateHero} from './character.mjs?v=16';
 import {mergeGeometries} from './vendor/BufferGeometryUtils.js';
 const mats=new Map();function mat(c,metal=0){const key=c+':'+metal;if(!mats.has(key))mats.set(key,new T.MeshStandardMaterial({color:c,map:(['#e6ba83','#dba374','#e6c998','#cfb78e','#efd4a0'].includes(c)?surface('plaster',2,2):['#8f5834','#bf864e','#855534','#9a6843','#765033','#513a2a'].includes(c)?surface('wood',1,2):null),roughness:.78,metalness:metal}));return mats.get(key)}
 const sphere=new T.SphereGeometry(1,12,9),box=new T.BoxGeometry(1,1,1),cylinder=new T.CylinderGeometry(1,1,1,12),cone=new T.ConeGeometry(1,1,12);

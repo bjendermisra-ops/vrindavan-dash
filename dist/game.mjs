@@ -1,6 +1,6 @@
 import {opening,startTrail} from './trail.mjs';
 let points;
-import {loadArt} from './art.mjs?v=15';
+import {loadArt} from './art.mjs?v=16';
 
 
 import {accessories,accessory,today,challenges,dailyProgress} from './rewards.mjs';
@@ -9,9 +9,9 @@ import {keyAction,swipeAction} from './input.mjs';
 import {Economy,POWERS} from './economy.mjs';
 import {GameAudio} from './audio.mjs';
 import {BADGES,cleanProgress,recordRun} from './progress.mjs';
-import {Run,STAGES} from './engine.mjs?v=15';
+import {Run,STAGES} from './engine.mjs?v=16';
 import {CHARACTERS} from './roster.mjs';
-import {World} from './world.mjs?v=15';
+import {World} from './world.mjs?v=16';
 const $=s=>document.querySelector(s);let world,run,mode='endless',level=1,character='krishna',screen='menu',last=0,toastTimer,finished=false,powerStamp="";
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('vd-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('vd-'+k,JSON.stringify(v))}catch{}}};
 const settings={sound:true,music:true,musicVolume:.45,sfxVolume:.75,quality:'auto',vibration:true,...store.get('settings',{})};const audio=new GameAudio(settings);let progress=cleanProgress(store.get('progress',{})),footTimer=0;document.addEventListener('pointerdown',()=>audio.unlock(),{once:true});character=store.get('character','krishna');if(!CHARACTERS.some(c=>c.id===character))character='krishna';let best=store.get('best',0),unlocked=store.get('unlocked',1);let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{throw Error('Storage unavailable')}};}const economy=new Economy(storage);let bank=economy.state.coins,runId='',settlement=null;if(!economy.state.owned.includes(character))character='krishna';
@@ -146,4 +146,4 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;if(documen
 try{const [trail]=await Promise.all([
  fetch(new URL('./gali.tmj',import.meta.url)).then(r=>r.json()).then(opening),
  loadArt()
- ]);points=trail;world=new World($('#scene'),settings.quality);world.character(character);world.dress(economy.state.equipped);stats();$('#loading').hidden=true;requestAnimationFrame(frame);}catch(err){console.error(err);$('#loading').hidden=true;$('#error').hidden=false;}
+ ]);points=trail;world=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})?new World(canvas,settings.quality):new (await import('./canvas.mjs')).CanvasWorld(canvas,settings.quality);world.character(character);world.dress(economy.state.equipped);stats();$('#loading').hidden=true;requestAnimationFrame(frame);}catch(err){console.error(err);$('#loading').hidden=true;$('#error').hidden=false;}

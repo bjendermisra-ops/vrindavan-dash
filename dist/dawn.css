@@ -57,3 +57,7 @@
 #character-screen .character-caption,#character-screen .selection-header{color:#ffefc6;text-shadow:0 2px 5px #012631}
 #playfield .hint,#intro-caption,#toast{background:#012e39e6;color:#fff3cd;border:1px solid #ffdc8159;border-radius:22px}
 @media(prefers-reduced-motion:reduce){#playfield *{animation:none!important;transition:none!important}}
+#game{max-width:none;margin:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+@container (min-aspect-ratio:4/5){
+ .wordmark h1{font-size:min(6.3cqw,7.5cqh)}
+}
