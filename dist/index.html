@@ -1,13 +1,18 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102e2b"><meta name="description" content="Race through Vrindavan. Dodge carts, slide under flowers and chase a mala-stealing danav in a colourful 3D adventure."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Vrindavan Dash"><title>Vrindavan Dash — The Mala Chase</title><link rel="modulepreload" href="vendor/three.module.js"><link rel="preload" as="image" crossorigin="anonymous" href="assets/Vistas.webp"><link rel="stylesheet" href="style.css?v=16"><link rel="preload" as="image" href="assets/Dawn.webp"><link rel="stylesheet" href="dawn.css?v=16"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102e2b"><meta name="description" content="Race through Vrindavan. Dodge carts, slide under flowers and chase a mala-stealing danav in a colourful 3D adventure."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Vrindavan Dash"><title>Vrindavan Dash — The Mala Chase</title><link rel="modulepreload" href="vendor/three.module.js"><link rel="preload" as="image" crossorigin="anonymous" href="assets/Vistas.webp"><link rel="stylesheet" href="style.css?v=16"><link rel="preload" as="image" href="assets/Grove.webp"><link rel="stylesheet" href="dawn.css?v=16"><link rel="stylesheet" href="mala.css?v=21"></head><body>
 <main id="game"><div id="playfield"><canvas id="scene" aria-label="3D Vrindavan runner"></canvas><div class="vignette"></div>
 <div id="loading"><span class="loading-feather">◈</span><h2>Vrindavan Dash</h2><p>Preparing the trail…</p><div class="loadbar"></div></div>
-<header id="hud" hidden><div class="hud-left"><div class="score"><span id="score">0</span><small>SCORE</small></div><div class="statline"><span class="feather-icon">◈</span> <b id="feathers">0</b><span class="divider"></span><b id="distance">0</b><small>m</small></div></div><div class="hud-right"><button id="pause" class="round" aria-label="Pause game"><i></i></button><div id="hearts" aria-label="3 hearts">♥ ♥ ♥</div></div></header>
-<div id="stage" hidden><span class="eyebrow">THE MALA CHASE</span><b id="stage-name">Vrindavan Gali</b><div class="progress"><i id="stage-progress"></i></div></div>
-<div id="active-powers" aria-live="polite" hidden></div><div id="chase" hidden><span>DANAV CHASE</span><b>◈ <span id="chase-count">0</span> / 15</b></div>
+<header id="hud" hidden>
+ <div class="meters"><div id="hearts" aria-label="3 hearts"></div><div class="miles"><b id="distance">0</b> m</div></div>
+ <div class="earn"><b id="score">0</b><small>Score</small><span class="feather-icon"></span><b id="feathers">0</b></div>
+ <button id="pause" class="round" aria-label="Pause game"><i></i></button>
+ <div id="stage" hidden><b id="stage-name">Vrindavan Gali</b><div class="progress"><i id="stage-progress"></i></div></div>
+ <div id="chase" hidden><span class="mala-icon"></span><b><span id="chase-count">0</span> / 15</b></div>
+</header>
+<div id="active-powers" aria-live="polite" hidden></div>
 <div id="inventory-controls" hidden></div><div id="intro-overlay" hidden><p id="intro-caption">A quiet morning in Vrindavan…</p><button id="intro-skip">Skip ›</button></div><div id="toast" role="status"></div><div id="hit-flash"></div>
 <div id="controls" hidden><div class="hint" id="play-hint">← → DODGE &nbsp; ↑ JUMP &nbsp; ↓ SLIDE</div></div>
 <section id="menu" aria-label="Vrindavan Dash">
- <div class="dawn"></div>
+ <div class="dawn"></div><img id="lobby-hero" alt="">
  <div class="lobby-top">
   <div class="purse"><span class="gold-token"></span><b id="bank">0</b></div>
   <div class="tools">
@@ -17,7 +22,7 @@
  </div>
  <div class="wordmark"><h1>Vrindavan<strong>Dash</strong></h1></div>
  <div class="launch">
-  <div class="record">BEST RUN &nbsp; <b id="best">0 m</b></div>
+  <div class="record"><span id="wearing"></span><span>Best <b id="best">0 m</b></span></div>
   <button id="start"><svg viewBox="0 0 24 24"><path d="M6 4L20 12 6 20Z" fill="currentColor"/></svg> Play</button>
   <div class="dock" role="navigation" aria-label="Explore">
    <button id="characters-open"><svg viewBox="0 0 24 24"><path d="M3 21q1-7 9-7t9 7M12 2a4.6 4.6 0 1 0 .01 0"/></svg>Heroes</button>
@@ -26,8 +31,25 @@
   </div>
  </div>
 </section>
-<section id="character-screen" hidden><header class="selection-header"><button id="character-back" class="round" aria-label="Back to menu">‹</button><h2>Characters</h2></header><div class="character-caption"><h3 id="character-name">Classic Krishna</h3><p id="character-detail">Yellow pitambara · Peacock feather</p></div><button id="character-prev" class="character-arrow previous" aria-label="Previous character">‹</button><button id="character-next" class="character-arrow next" aria-label="Next character">›</button><div class="character-bottom"><div id="character-roster" role="group" aria-label="Choose character"></div><button id="character-select" class="primary">Select</button></div></section>
+<section id="character-screen" hidden><header class="selection-header"><button id="character-back" class="round" aria-label="Back to menu">‹</button><h2>Heroes</h2><div class="purse"><span class="gold-token"></span><b id="hero-bank"></b></div></header><div class="character-caption"><h3 id="character-name">Classic Krishna</h3><p id="character-detail">Yellow pitambara · Peacock feather</p></div><button id="character-prev" class="character-arrow previous" aria-label="Previous character">‹</button><button id="character-next" class="character-arrow next" aria-label="Next character">›</button><div class="character-bottom"><div id="character-roster" role="group" aria-label="Choose character"></div><button id="character-select" class="primary">Select</button></div></section>
 <section id="modal" class="modal" hidden><div class="sheet"><button id="close-modal" class="close" aria-label="Close">×</button><div id="modal-content"></div></div></section>
-<section id="results" class="modal" hidden><div class="sheet result-sheet"><span class="eyebrow" id="result-eyebrow">WHAT A JOURNEY</span><div class="result-symbol">◈</div><h2 id="result-title">One more adventure?</h2><p id="result-sub">Every little run is a new story.</p><div class="result-grid"><div><b id="result-distance">0</b><small>METRES</small></div><div><b id="result-score">0</b><small>SCORE</small></div><div><b id="result-feathers">0</b><small>MAKHAN</small></div></div><div id="result-extra"></div><p id="result-goal"></p><a id="share-run" class="secondary share-run" target="_blank" rel="noopener noreferrer">Challenge on WhatsApp</a><button id="retry-save" class="secondary" hidden>Retry save</button><button id="result-garage" class="secondary">Shringar Kaksh · Spend makhan</button><button id="again" class="primary">RUN AGAIN <span>↻</span></button><button id="home" class="secondary">Back to Vrindavan</button></div></section>
+<section id="results" class="modal" hidden>
+ <div class="sheet result-sheet">
+  <div class="podium"><img id="finisher" alt=""><div><span class="eyebrow" id="result-eyebrow"></span>
+   <h2 id="result-title"></h2><b id="result-score">0</b> <small>POINTS</small></div></div>
+  <div class="result-grid">
+   <div><b id="result-distance"></b><small>METRES</small></div>
+   <div><b id="result-feathers"></b><small>MAKHAN</small></div>
+   <div><b id="recoveries"></b><small>MALAS</small></div>
+  </div>
+  <div class="personal"><span id="result-extra"></span><span id="record-best"></span></div>
+  <progress id="best-bar" max="1" value="0"></progress>
+  <p id="result-goal"></p><p id="result-sub" role="status"></p>
+  <button id="retry-save" class="secondary" hidden>Retry save</button>
+  <button id="again" class="primary">Run again <span>↻</span></button>
+  <div class="exit-row"><button id="home" class="secondary">Home</button><button id="result-garage" class="secondary">Shringar</button></div>
+  <a id="share-run" target="_blank" rel="noopener noreferrer">Challenge a friend on WhatsApp ↗</a>
+ </div>
+</section>
 <div id="error" class="modal" hidden><div class="sheet"><h2>A little technical hiccup</h2><p id="error-message">Your browser could not start the 3D scene. Try opening this link in Chrome with hardware acceleration enabled.</p><button onclick="location.reload()" class="primary">Try again</button></div></div>
-</div></main><script type="module" src="game.mjs?v=18"></script></body></html>
+</div></main><script type="module" src="game.mjs?v=21"></script></body></html>

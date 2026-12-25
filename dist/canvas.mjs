@@ -1,3 +1,4 @@
+import {playersReady,makePlayer,portrait,drawPlayer,poseIndex} from './players.mjs?v=21';
 // Perspective renderer for WebViews without a WebGL2 context.
 import {art,props} from './art.mjs?v=16';
 import {CHARACTERS} from './roster.mjs';
@@ -6,6 +7,7 @@ function oval(c,x,y,w,h,color,angle=0){
  c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,angle,0,2*Math.PI);c.fill();
 }
 function runner(c,name,gear,x,y,size,phase,face,slide=false,air=false){
+ if(playersReady())return drawPlayer(c,name,gear,x,y,size,poseIndex(phase/(Math.PI*2),face,slide,air));
  const cloth=CHARACTERS.find(a=>a.id===name).color;
  const skin=name==='radha'?'#efa375':'#5ab7f4',gold='#ffca46',hair='#201937';
  const swing=face?0:Math.sin(phase);
@@ -111,6 +113,7 @@ export class CanvasWorld{
   this.frozen=false;this.canvas.width=Math.round(w*d);this.canvas.height=Math.round(h*d);
  }
  portrait(name,gear){
+  if(playersReady())return portrait(name,gear);
   const el=document.createElement('canvas');el.width=el.height=150;
   const c=el.getContext('2d');c.fillStyle='#004756';c.fillRect(0,0,150,150);
   runner(c,name,gear,75,gear?145:227,gear?140:234,0,true);
@@ -164,7 +167,7 @@ export class CanvasWorld{
    runner(c,this.name,this.gear,x,h*.73,size,0,true);return
   }
   const lead=r.intro?2-21*Math.max(0,(2.5-r.intro)/2.5):-19+Math.min(9,r.chaseFeathers*.6);
-  draw.push({z:lead,type:'rival',lane:r.intro?Math.min(.88,r.intro*.5):r.rivalX/2.55},...r.objects);
+  draw.push({z:lead,type:'rival',lane:r.intro?Math.min(.76,r.intro*.45):r.rivalX/2.55},...r.objects);
   for(const o of draw.sort((a,b)=>a.z-b.z)){
    if(o.z>3.5||o.done)continue;
    const p=project(o.z),s=scale*p,y=ground(p);
@@ -185,6 +188,6 @@ export class CanvasWorld{
   oval(c,x,bottom,.76*scale,.15*scale,'#3c17266b');
   if(r.shield||r.invincible||r.rush)oval(c,x,y-scale,scale,1.46*scale,r.rush?'#ffdf516e':'#63faff65');
   if(r.glide)for(const side of [-1,1])sprite(5,x+side*scale,y-.8*scale,scale);
-  runner(c,this.name,this.gear,x,y,scale*2.4,d*1.27,r.intro>2.5,r.slide,r.jump||r.glide);
+  runner(c,this.name,this.gear,x,y,scale*2.45,d*1.12,r.intro>2.5,r.slide,r.jump||r.glide);
  }
 }

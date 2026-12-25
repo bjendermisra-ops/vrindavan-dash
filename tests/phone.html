@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vrindavan Dash · Viewport check</title>
+<style>body{margin:16px;background:#10252c;color:#fff;font:16px system-ui;text-align:center}iframe{display:block;margin:12px auto;border:1px solid #d3ac59}select{padding:6px}</style>
+<label>Game viewport <select><option>360x684</option><option>390x844</option><option>320x568</option><option>844x390</option><option>768x1024</option></select></label>
+<iframe src="../dist/" width="360" height="684" title="Vrindavan Dash"></iframe>
+<script>
+const frame=document.querySelector('iframe');
+document.querySelector('select').onchange=e=>{[frame.width,frame.height]=e.target.value.split('x')};
+</script></html>
