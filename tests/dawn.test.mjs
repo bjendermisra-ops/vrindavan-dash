@@ -56,3 +56,22 @@ test('construct all scene meshes and advance across three stages with a stub GPU
   world.clear();assert.equal(world.objects.size,0);
  }finally{delete globalThis.document;T.TextureLoader.prototype.loadAsync=original}
 });
+test('Canvas mode projects all three routes and supports pause and resize',async()=>{
+ const {CanvasWorld}=await import('../dist/canvas.mjs?v=17');
+ const {art}=await import('../dist/art.mjs?v=16');
+ for(const name of ['Vistas','Paths','Props','Decor'])art[name]={image:{}};
+ let draws=0;
+ const ctx={drawImage(img,...coords){assert.ok(img);assert.ok(coords.every(Number.isFinite));draws++},
+  createRadialGradient(){return {addColorStop(){}}}};
+ const canvas={clientWidth:390,clientHeight:844,getContext:()=>new Proxy(ctx,{get:(o,k)=>o[k]??(()=>{})})};
+ globalThis.devicePixelRatio=3;
+ try{
+  const w=new CanvasWorld(canvas,'auto'),r=new Run();startTrail(r,points);
+  w.character('krishna');w.dress('bansuri');w.update(.02,null,true);
+  for(const distance of [0,460,910]){
+   r.distance=distance;r.action('jump');r.advance(.1);w.update(.1,r);
+  }
+  w.update(0,r);const count=draws;w.update(0,r);assert.equal(draws,count);
+  canvas.clientWidth=1450;w.resize();w.update(0,r);assert.ok(draws>count);
+ }finally{delete globalThis.devicePixelRatio}
+});
