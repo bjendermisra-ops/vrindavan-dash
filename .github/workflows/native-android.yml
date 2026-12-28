@@ -67,7 +67,10 @@ jobs:
           set -euo pipefail
           mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot/keystores"
           keystore="$HOME/.local/share/godot/keystores/debug.keystore"
-          keytool -genkeypair -noprompt -keystore "$keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Dev Santosh,C=IN"
+          if [ ! -s "$keystore" ]; then
+            keytool -genkeypair -noprompt -keystore "$keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Dev Santosh,C=IN"
+          fi
+          keytool -list -keystore "$keystore" -storepass android -alias androiddebugkey >/dev/null
           python3 - <<'PY'
           import os
           from pathlib import Path
