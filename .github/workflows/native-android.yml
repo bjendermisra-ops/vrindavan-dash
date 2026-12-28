@@ -1,0 +1,105 @@
+name: Native Android test build
+on:
+  push:
+    branches: [native-godot]
+    paths: ['native-godot/**', '.github/workflows/native-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Ensure Android export tools
+        run: sdkmanager 'platform-tools' 'platforms;android-36' 'build-tools;36.1.0'
+      - name: Restore Godot editor and Android export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/bin/godot
+            ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-4.8-stable-android-v1
+      - name: Download official engine and templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/godot/export_templates/4.8.stable"
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+          curl --fail --location --retry 3 "$base/Godot_v4.8-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  /tmp/godot.zip" | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot-editor
+          install -m755 /tmp/godot-editor/Godot_v4.8-stable_linux.x86_64 "$HOME/.local/bin/godot"
+          curl --fail --location --retry 3 "$base/Godot_v4.8-stable_export_templates.tpz" -o /tmp/godot.tpz
+          echo "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  /tmp/godot.tpz" | sha256sum -c -
+          unzip -j /tmp/godot.tpz 'templates/android_debug.apk' 'templates/android_release.apk' 'templates/version.txt' -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+      - name: Import project and run gameplay tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$HOME/.local/bin/godot" --version
+          "$HOME/.local/bin/godot" --headless --editor --path native-godot --import --quit 2>&1 | tee import.log
+          if grep -q 'SCRIPT ERROR' import.log; then exit 1; fi
+          XDG_DATA_HOME="$RUNNER_TEMP/godot-test" "$HOME/.local/bin/godot" --headless --path native-godot --script res://tests/smoke.gd 2>&1 | tee smoke.log
+          if grep -q 'SCRIPT ERROR' smoke.log; then exit 1; fi
+      - name: Configure Android debug signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot/keystores"
+          keystore="$HOME/.local/share/godot/keystores/debug.keystore"
+          keytool -genkeypair -noprompt -keystore "$keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Dev Santosh,C=IN"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path.home()/'.config/godot/editor_settings-4.8.tres'
+          settings = p.read_text().splitlines() if p.exists() else ['[gd_resource type="EditorSettings" format=3]','','[resource]']
+          values = {
+              'export/android/java_sdk_path': os.environ['JAVA_HOME'],
+              'export/android/android_sdk_path': os.environ['ANDROID_HOME'],
+              'export/android/debug_keystore': str(Path.home()/'.local/share/godot/keystores/debug.keystore'),
+              'export/android/debug_keystore_user': 'androiddebugkey',
+              'export/android/debug_keystore_pass': 'android',
+          }
+          settings = [line for line in settings if not any(line.startswith(k+' =') for k in values)]
+          for k,v in values.items(): settings.append(f'{k} = "{v}"')
+          p.write_text('\n'.join(settings)+'\n')
+          PY
+      - name: Build and verify APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p native-godot/build
+          "$HOME/.local/bin/godot" --headless --path native-godot --export-debug Android build/Vrindavan-Dash-Native.apk 2>&1 | tee export.log
+          test -s native-godot/build/Vrindavan-Dash-Native.apk
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose native-godot/build/Vrindavan-Dash-Native.apk
+          (cd native-godot/build && sha256sum Vrindavan-Dash-Native.apk > SHA256SUMS.txt)
+      - name: Upload APK to Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vrindavan-Dash-Native-Android
+          path: |
+            native-godot/build/Vrindavan-Dash-Native.apk
+            native-godot/build/SHA256SUMS.txt
+          if-no-files-found: error
+      - name: Upload build and test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Native-build-logs
+          path: |
+            import.log
+            smoke.log
+            export.log
+          if-no-files-found: ignore
